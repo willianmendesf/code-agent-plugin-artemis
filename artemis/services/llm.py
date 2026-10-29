@@ -893,6 +893,55 @@ def get_google_llm(
     return ModelFactory.create_model(ep)
 
 
+def get_configured_llm(
+    model_name: str | None = None,
+    temperature: float | None = None,
+    timeout: float | None = None,
+    thinking_budget: int | None = None,
+    thinking_level: str | None = None,
+    include_thoughts: bool | None = None,
+    enable_grounding: bool = False,
+    reasoning_effort: str | None = None,
+) -> BaseChatModel:
+    """Build a chat model using the provider configured in ``artemis.jsonc``.
+
+    ``get_google_llm`` always targets the Gemini Developer API. That breaks
+    every non-Google setup (openrouter / openai / anthropic) with
+    "API key required for Gemini Developer API" as soon as a code path asks
+    for a model without a node-specific provider (Flash operator fallback,
+    Flash step summarizer, transcript chunking).
+
+    This variant keeps the configured provider and model, and only falls back
+    to Google when the config cannot be read at all.
+    """
+    provider = ModelProvider.GOOGLE
+    resolved_model = model_name
+    try:
+        cfg = get_default_llm_config()
+        provider = ModelProvider.from_string(
+            getattr(cfg.planner, "provider", None) or "google"
+        )
+        if not resolved_model:
+            resolved_model = getattr(cfg.planner, "model", None)
+        if reasoning_effort is None:
+            reasoning_effort = getattr(cfg.planner, "reasoning_effort", None)
+    except Exception:  # pylint: disable=broad-exception-caught
+        llm_logger.debug("Could not resolve the configured LLM provider; using Google.")
+
+    ep = ModelEndpoint(
+        provider=provider,
+        model_name=resolved_model or "gemini-3.8-flash",
+        temperature=temperature or 0.0,
+        timeout_seconds=timeout or 60.0,
+        thinking_budget=thinking_budget,
+        thinking_level=thinking_level,
+        include_thoughts=include_thoughts,
+        enable_grounding=enable_grounding,
+        reasoning_effort=reasoning_effort,
+    )
+    return ModelFactory.create_model(ep)
+
+
 def _resolve_endpoint(
     ctx: ArtemisContext,
     name: str,

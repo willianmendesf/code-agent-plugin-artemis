@@ -7,12 +7,13 @@
   // 1. Global Default Model (Applied to all sub-agents unless overridden below)
   // ------------------------------------------------------------------------------
   "default": {
-    "provider": "google",
-    "model": "gemini-3.8-flash",
+    "provider": "openai",
+    "model": "MiniMax-M3.1-Flash",
     "thinking_level": "medium",
+    "reasoning_effort": "medium",
     "fallback": {
-      "provider": "google",
-      "model": "gemini-3.7-flash",
+      "provider": "openai",
+      "model": "MiniMax-M3",
       "thinking_level": "medium"
     }
   },
@@ -22,24 +23,24 @@
   // ------------------------------------------------------------------------------
   "presets": {
     "gemini-flagship": {
-      "provider": "google",
-      "model": "gemini-3.8-flash",
-      "fallback": { "provider": "google", "model": "gemini-3.7-flash" }
+      "provider": "openai",
+      "model": "MiniMax-M3.1-Flash",
+      "fallback": { "provider": "openai", "model": "MiniMax-M3" }
     },
     "gemini-flash": {
-      "provider": "google",
-      "model": "gemini-2.5-flash",
-      "fallback": { "provider": "google", "model": "gemini-2.0-flash" }
+      "provider": "openai",
+      "model": "MiniMax-M3",
+      "fallback": { "provider": "openai", "model": "MiniMax-M3" }
     },
     "openai-gpt4o": {
       "provider": "openai",
-      "model": "gpt-4o",
-      "fallback": { "provider": "openai", "model": "gpt-4o-mini" }
+      "model": "MiniMax-M3.1-Flash",
+      "fallback": { "provider": "openai", "model": "MiniMax-M3" }
     },
     "cost-saving": {
-      "provider": "google",
-      "model": "gemini-3.5-flash-lite",
-      "fallback": { "provider": "google", "model": "gemini-3.1-flash-lite" }
+      "provider": "openai",
+      "model": "MiniMax-M3",
+      "fallback": { "provider": "openai", "model": "MiniMax-M3" }
     },
     "local-ollama": {
       "provider": "openai",
@@ -60,6 +61,7 @@
     // 🎯 Operator: Screen perception, element interaction, and direct execution
     "operator": {
       "thinking_level": "medium",
+    "reasoning_effort": "medium",
       "include_thoughts": true
     },
 
@@ -74,11 +76,15 @@
     // CRITICAL REQUIREMENT: Standard LLMs (including standard Gemini Flash, GPT-4o, Claude 3.7) lack sub-pixel spatial coordinate fine-tuning.
     // To achieve accurate [x, y] point and bounding box localization, this node MUST use specialized Gemini ER (Embodied Reasoning / Robotics) models:
     // e.g., "gemini-robotics-er-2-preview". Non-ER models will fail spatial coordinate detection.
+    // NOTE (openai provider): the ER preview models are Google-only and are not
+    // reachable through this provider, so this node falls back to a standard
+    // multimodal model. Coordinate grounding is then weaker — rely on the
+    // UI hierarchy (element indices / bounds) and the Explorer "pro" tier.
     "object_detector": {
-      "model": "gemini-robotics-er-2-preview",
+      "model": "MiniMax-M3.1-Flash",
       "fallback": {
-        "provider": "google",
-        "model": "gemini-robotics-er-2-preview"
+        "provider": "openai",
+        "model": "MiniMax-M3"
       }
     },
 
@@ -95,10 +101,10 @@
 
     // 🔽 Hopper: Fast lightweight package name locator
     "hopper": {
-      "model": "gemini-3.5-flash-lite",
+      "model": "MiniMax-M3",
       "fallback": {
-        "provider": "google",
-        "model": "gemini-3.1-flash-lite"
+        "provider": "openai",
+        "model": "MiniMax-M3"
       }
     },
 
@@ -121,6 +127,7 @@
     // Thoughts are streamed so the verifier's reasoning shows live in the timeline.
     "checker": {
       "thinking_level": "medium",
+    "reasoning_effort": "medium",
       "include_thoughts": true
     }
     // 🎯 Planner Validation: Advisory review of milestone changes.
@@ -145,7 +152,7 @@
       // replacing images only after strictly objective, high-density summaries are ready.
       "step_summarizer": {
         "enabled": true, // Whether background step summarization is active
-        "model": "gemini-3.5-flash-lite", // Lightweight model for fast background inference
+        "model": "MiniMax-M3", // Lightweight model for fast background inference
         "prune_history_xml": true // Prune outdated heavy XML trees from historical steps
       }
     },
@@ -246,7 +253,7 @@
         // call each); milestone closes are exempt, the hard line waives it.
         "min_steps": 3,
         "target_source_tokens": 2000,
-        "model": "gemini-3.8-flash",
+        "model": "MiniMax-M3.1-Flash",
         "max_chunks": 8
         // "max_eras": 8 // independent era cap; omitted = follows max_chunks
       },
