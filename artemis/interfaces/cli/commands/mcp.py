@@ -830,13 +830,17 @@ def mcp_command(
         if st in ("agent", "mobile", "artemis", "default"):
             logger.info(f"Starting Artemis Mobile Agent MCP Server over {transport}...")
             if transport.lower() == "sse":
-                agent_mcp.run(transport="sse", host=host, port=port)
+                agent_mcp.settings.host = host
+                agent_mcp.settings.port = port
+                agent_mcp.run(transport="sse")
             else:
                 agent_mcp.run(transport="stdio")
         elif st == "adb":
             if transport.lower() == "sse":
                 logger.info(f"Starting Artemis ADB MCP Server over {transport}...")
-                adb_mcp.run(transport="sse", host=host, port=port)
+                adb_mcp.settings.host = host
+                adb_mcp.settings.port = port
+                adb_mcp.run(transport="sse")
             else:
                 # stdio carries the MCP JSON-RPC stream: redirect logging and detach
                 # from the parent DataEngine before any output can corrupt it.
@@ -850,7 +854,9 @@ def mcp_command(
 
             logger.info(f"Starting Artemis XML Fuzzy Search MCP Server over {transport}...")
             if transport.lower() == "sse":
-                xml_mcp.run(transport="sse", host=host, port=port)
+                xml_mcp.settings.host = host
+                xml_mcp.settings.port = port
+                xml_mcp.run(transport="sse")
             else:
                 xml_mcp.run(transport="stdio")
         else:
